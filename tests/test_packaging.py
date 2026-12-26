@@ -1,4 +1,4 @@
-"""Packaging metadata consistency: pyproject.toml and molt._version must
+"""Packaging metadata consistency: pyproject.toml and basemark._version must
 move together, and the distribution/console-script wiring must be stable."""
 
 from __future__ import annotations
@@ -6,7 +6,7 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
-from molt import __version__
+from basemark import __version__
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -24,8 +24,8 @@ def test_version_matches_pyproject():
 
 def test_distribution_and_script_names():
     project = _pyproject()["project"]
-    assert project["name"] == "molt-cli"
-    assert project["scripts"]["molt"] == "molt.cli:main"
+    assert project["name"] == "basemark"
+    assert project["scripts"]["basemark"] == "basemark.cli:main"
 
 
 def test_readme_and_license_declared():

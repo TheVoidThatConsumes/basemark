@@ -1,13 +1,13 @@
-"""Command-line interface for molt.
+"""Command-line interface for basemark.
 
-    molt baseline [PATH...]      record a .imago baseline
-    molt check [PATH...]         compare against the baseline (exit 1 on drift)
-    molt sign [--key PATH]       sign the baseline (.imago.sig)
-    molt verify                  verify the baseline signature
-    molt [PATH...]               alias for `molt check`
+    basemark baseline [PATH...]      record a .imago baseline
+    basemark check [PATH...]         compare against the baseline (exit 1 on drift)
+    basemark sign [--key PATH]       sign the baseline (.imago.sig)
+    basemark verify                  verify the baseline signature
+    basemark [PATH...]               alias for `basemark check`
 
 Exit codes: 0 clean, 1 findings present (drift / coverage gap / integrity),
-2 usage or input error. `molt check --json` emits the shared Gossamer finding
+2 usage or input error. `basemark check --json` emits the shared Gossamer finding
 envelope (schema/finding-envelope.schema.json), which is the invocation the
 gossamer-suite registry uses.
 """
@@ -19,12 +19,12 @@ import json
 import sys
 from pathlib import Path
 
-from molt._version import __version__
-from molt.canon import FORMATS, SPEC_VERSIONS
-from molt import baseline as bsl
-from molt import discover
-from molt import signing
-from molt import envelope as env
+from basemark._version import __version__
+from basemark.canon import FORMATS, SPEC_VERSIONS
+from basemark import baseline as bsl
+from basemark import discover
+from basemark import signing
+from basemark import envelope as env
 
 
 def _parse_format_overrides(values):
@@ -60,7 +60,7 @@ def _add_scan_args(parser):
 
 def _add_signature_args(parser):
     parser.add_argument("--allowed-signers", default=None,
-                        help="allowed_signers trust anchor (default: $MOLT_ALLOWED_SIGNERS or .github/allowed_signers)")
+                        help="allowed_signers trust anchor (default: $BASEMARK_ALLOWED_SIGNERS or .github/allowed_signers)")
     parser.add_argument("--identity", default=None,
                         help="signer identity (default: first principal in allowed_signers)")
 
@@ -167,15 +167,15 @@ def cmd_check(args):
         _print_human(findings, warnings)
 
     # Exit 1 if any finding gates. Gap (non_scored) and integrity findings
-    # gate; drift/format findings gate. Every molt finding gates.
+    # gate; drift/format findings gate. Every basemark finding gates.
     return 1 if findings else 0
 
 
 def _print_human(findings, warnings):
     if not findings:
-        print("molt: clean — no drift detected")
+        print("basemark: clean — no drift detected")
     else:
-        print(f"molt: {len(findings)} finding(s)\n")
+        print(f"basemark: {len(findings)} finding(s)\n")
         for f in findings:
             non = " [non-scored]" if f.get("non_scored") else ""
             print(f"  {f.get('id','?'):14} {f['severity']:8} "
@@ -221,11 +221,11 @@ def cmd_verify(args):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        prog="molt",
+        prog="basemark",
         description="Configuration drift detection for IAM JSON, Dockerfiles, "
                     "Kubernetes manifests and nginx configuration.",
     )
-    parser.add_argument("--version", action="version", version=f"molt {__version__}")
+    parser.add_argument("--version", action="version", version=f"basemark {__version__}")
     sub = parser.add_subparsers(dest="command")
 
     p_base = sub.add_parser("baseline", help="record a baseline")
@@ -255,7 +255,7 @@ def build_parser():
     _add_signature_args(p_verify)
     p_verify.set_defaults(func=cmd_verify)
 
-    # Bare `molt [PATH...]` is an alias for `check`: give the top-level parser
+    # Bare `basemark [PATH...]` is an alias for `check`: give the top-level parser
     # the same scan/json/signature flags so the alias behaves identically.
     _add_scan_args(parser)
     parser.add_argument("--json", action="store_true",

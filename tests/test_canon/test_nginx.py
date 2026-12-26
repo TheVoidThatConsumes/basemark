@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from molt.canon import nginx as ngx
-from molt.canon import CanonError
+from basemark.canon import nginx as ngx
+from basemark.canon import CanonError
 
 # --- Spec reference example --------------------------------------------------
 

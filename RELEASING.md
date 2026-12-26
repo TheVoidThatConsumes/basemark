@@ -1,27 +1,27 @@
-# Releasing molt
+# Releasing basemark
 
 ## Signing key
 
-The `.imago` baseline is signed with the dedicated molt release key,
-`molt-release-ed25519`, held in the maintainer's signing-keys directory
+The `.imago` baseline is signed with the dedicated basemark release key,
+`basemark-release-ed25519`, held in the maintainer's signing-keys directory
 (`/mnt/signing-keys/suite-secrets/`). The private key is never committed;
 `.github/allowed_signers` carries its public half under principal
-`lyricalluxor@gmail.com` and namespace `molt-imago@TheVoidThatConsumes`.
+`lyricalluxor@gmail.com` and namespace `basemark-imago@TheVoidThatConsumes`.
 
 Re-sign after any baseline change (a maintainer action — the key never enters
 CI):
 
 ```
-molt sign --key /mnt/signing-keys/suite-secrets/molt-release-ed25519
+basemark sign --key /mnt/signing-keys/suite-secrets/basemark-release-ed25519
 ```
 
-The namespace `molt-imago@TheVoidThatConsumes` must not change: it is what
+The namespace `basemark-imago@TheVoidThatConsumes` must not change: it is what
 prevents a tokenwatch/pipewatch signature (namespace `file`) from being
-replayed against a molt baseline.
+replayed against a basemark baseline.
 
 ## Version bump
 
-`__version__` in `molt/_version.py` and `version` in `pyproject.toml` move
+`__version__` in `basemark/_version.py` and `version` in `pyproject.toml` move
 together; `tests/test_packaging.py` pins them. Bump both, commit, and tag
 `vX.Y.Z` — the release workflow asserts the tag equals the package version.
 
@@ -32,7 +32,7 @@ Publishing is tag-triggered via `.github/workflows/release.yml` using PyPI
 attestation on every artifact. To cut a release:
 
 ```
-git tag -a v0.1.0 -m "molt 0.1.0"
+git tag -a v0.1.0 -m "basemark 0.1.0"
 git push origin v0.1.0
 ```
 

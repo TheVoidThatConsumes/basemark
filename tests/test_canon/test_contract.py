@@ -1,4 +1,4 @@
-"""Contract verification for molt.canon (the shared canonicalizer surface).
+"""Contract verification for basemark.canon (the shared canonicalizer surface).
 
 Every canonicalizer module exposes detect/canonicalize/canonical_hash and the
 format registry resolves lazily. These tests pin the contract so future
@@ -7,8 +7,8 @@ canonicalizers cannot silently break it.
 
 from __future__ import annotations
 
-from molt import canon
-from molt.canon import CanonError, sha256_hex
+from basemark import canon
+from basemark.canon import CanonError, sha256_hex
 
 
 def test_sha256_hex_is_lowercase_64_chars():

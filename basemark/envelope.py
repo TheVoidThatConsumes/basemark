@@ -1,13 +1,13 @@
-"""Gossamer finding-envelope generation for molt.
+"""Gossamer finding-envelope generation for basemark.
 
-Converts molt's internal finding dicts (already in the envelope's finding
+Converts basemark's internal finding dicts (already in the envelope's finding
 shape) into a schema/conformant report. Findings are built by the baseline
 and check layers with id/severity/category/title/location and, where present,
 description/evidence/non_scored; this module only orders them and computes the
 summary the aggregate gate reads.
 
-Finding id pattern (schema): ^[A-Z]{2,3}-[A-Z0-9]+-[0-9]{3,}$ -- molt's prefix
-is ML-, registered in gossamer-suite's registry.
+Finding id pattern (schema): ^[A-Z]{2,3}-[A-Z0-9]+-[0-9]{3,}$ -- basemark's prefix
+is BM-, registered in gossamer-suite's registry.
 """
 
 from __future__ import annotations
@@ -15,13 +15,13 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 
-from molt._version import __version__
-from molt.severity import RANK
+from basemark._version import __version__
+from basemark.severity import RANK
 
 SCHEMA_VERSION = "1.0"
-TOOL = "molt"
+TOOL = "basemark"
 
-# Categories molt emits, keyed from schema/categories.json.
+# Categories basemark emits, keyed from schema/categories.json.
 CATEGORY_DRIFT = "config-drift"
 CATEGORY_FORMAT = "config-format-change"
 CATEGORY_INTEGRITY = "artifact-integrity"
@@ -37,7 +37,7 @@ def _sort_key(finding):
 
 
 def assign_ids(findings):
-    """Assign stable `ML-<SUBTYPE>-<nnn>` ids in severity-then-location order.
+    """Assign stable `BM-<SUBTYPE>-<nnn>` ids in severity-then-location order.
 
     Findings carry a `subtype` (DRIFT/FMT/GAP/INT) from the builders; this
     numbers them deterministically so unchanged input yields unchanged ids
@@ -49,7 +49,7 @@ def assign_ids(findings):
         sub = f.get("subtype", "DRIFT")
         counters[sub] = counters.get(sub, 0) + 1
         out = dict(f)
-        out["id"] = f"ML-{sub}-{counters[sub]:03d}"
+        out["id"] = f"BM-{sub}-{counters[sub]:03d}"
         result.append(out)
     return result
 

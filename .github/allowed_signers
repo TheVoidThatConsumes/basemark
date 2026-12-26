@@ -1,10 +1,10 @@
-# molt baseline signing trust anchor.
+# basemark baseline signing trust anchor.
 #
-# The private key is molt-release-ed25519 in the maintainer's signing-keys
+# The private key is basemark-release-ed25519 in the maintainer's signing-keys
 # directory and is never committed. Principal lyricalluxor@gmail.com is the
 # maintainer identity, shared across all suite tools; each tool has its own
 # key.
 #
-# Namespace molt-imago@TheVoidThatConsumes prevents replay of a signature from
-# tokenwatch/pipewatch (namespace "file") against a molt baseline.
-lyricalluxor@gmail.com namespaces="molt-imago@TheVoidThatConsumes" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII4q7eaUKrWCHGBvp0MJ1xXeu59dG8hwRN3wA8RK1NhA molt release signing key
+# Namespace basemark-imago@TheVoidThatConsumes prevents replay of a signature from
+# tokenwatch/pipewatch (namespace "file") against a basemark baseline.
+lyricalluxor@gmail.com namespaces="basemark-imago@TheVoidThatConsumes" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII4q7eaUKrWCHGBvp0MJ1xXeu59dG8hwRN3wA8RK1NhA basemark release signing key

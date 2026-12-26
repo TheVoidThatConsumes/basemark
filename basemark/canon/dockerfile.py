@@ -24,7 +24,7 @@ from __future__ import annotations
 import json
 import re
 
-from molt.canon import CanonError, sha256_hex
+from basemark.canon import CanonError, sha256_hex
 
 SPEC_VERSION = "1.0"
 
@@ -78,7 +78,7 @@ def detect(text: str) -> bool:
     Conservative content sniff: the first instruction (skipping blanks,
     comments and parser directives) must be FROM or ARG -- every valid
     Dockerfile starts with one of these (ARG is the only legal prefix
-    before FROM). Filename-based detection lives in molt.discover; this is
+    before FROM). Filename-based detection lives in basemark.discover; this is
     the fallback for oddly-named files and the guard against claiming a
     non-Dockerfile.
     """

@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from molt import baseline as bsl
-from molt.canon import SPEC_VERSIONS, CanonError
-from molt.envelope import CATEGORY_DRIFT, CATEGORY_FORMAT, CATEGORY_GAP
+from basemark import baseline as bsl
+from basemark.canon import SPEC_VERSIONS, CanonError
+from basemark.envelope import CATEGORY_DRIFT, CATEGORY_FORMAT, CATEGORY_GAP
 
 
 def test_hash_text_iamjson_matches_reference_pin():
@@ -61,12 +61,12 @@ def test_document_round_trip(tmp_path):
     assert loaded == entries
     raw = json.loads(path.read_text())
     assert raw["version"] == 1
-    assert raw["tool"] == "molt"
+    assert raw["tool"] == "basemark"
 
 
 def test_load_rejects_unsupported_version(tmp_path):
     path = tmp_path / ".imago"
-    path.write_text(json.dumps({"version": 99, "tool": "molt", "entries": {}}))
+    path.write_text(json.dumps({"version": 99, "tool": "basemark", "entries": {}}))
     with pytest.raises(bsl.BaselineError):
         bsl.load(path)
 
@@ -81,7 +81,7 @@ def test_load_rejects_wrong_tool(tmp_path):
 def test_load_rejects_malformed_sha256(tmp_path):
     path = tmp_path / ".imago"
     path.write_text(json.dumps({
-        "version": 1, "tool": "molt",
+        "version": 1, "tool": "basemark",
         "entries": {"a.json": {"format": "iamjson", "sha256": "not-hex"}},
     }))
     with pytest.raises(bsl.BaselineError):
@@ -91,7 +91,7 @@ def test_load_rejects_malformed_sha256(tmp_path):
 def test_load_rejects_unknown_format(tmp_path):
     path = tmp_path / ".imago"
     path.write_text(json.dumps({
-        "version": 1, "tool": "molt",
+        "version": 1, "tool": "basemark",
         "entries": {"a": {"format": "toml", "sha256": "a" * 64}},
     }))
     with pytest.raises(bsl.BaselineError):
@@ -101,7 +101,7 @@ def test_load_rejects_unknown_format(tmp_path):
 def test_load_rejects_spec_version_drift(tmp_path):
     path = tmp_path / ".imago"
     path.write_text(json.dumps({
-        "version": 1, "tool": "molt",
+        "version": 1, "tool": "basemark",
         "entries": {"a.json": {"format": "iamjson", "sha256": "a" * 64,
                                "format_version": "9.9"}},
     }))

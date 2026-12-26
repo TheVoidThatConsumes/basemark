@@ -21,7 +21,7 @@ unbalanced braces rather than silently producing a wrong hash.
 
 from __future__ import annotations
 
-from molt.canon import CanonError, sha256_hex
+from basemark.canon import CanonError, sha256_hex
 
 SPEC_VERSION = "1.0"
 

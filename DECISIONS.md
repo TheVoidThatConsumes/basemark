@@ -1,12 +1,12 @@
 # Decisions
 
-Molt is the Gossamer suite's configuration-drift detector. This file records
+Basemark is the Gossamer suite's configuration-drift detector. This file records
 the design decisions that are not obvious from the code, each with the
 trade-off it accepts.
 
 ## 1. Semantic canonicalization, not semantic diff
 
-Molt hashes the **canonical form** of a configuration file, not the raw bytes
+Basemark hashes the **canonical form** of a configuration file, not the raw bytes
 and not a parsed semantic diff. Rationale: raw-byte hashing flags every
 formatting change (false positives that train people to ignore the signal),
 while a semantic diff requires per-format knowledge of *which* differences
@@ -24,7 +24,7 @@ real operator change.
 
 The `.imago` baseline is signed with `ssh-keygen -Y sign` over a namespaced
 detached signature, the same mechanism tokenwatch and pipewatch use.
-Rationale: it keeps molt dependency-free (no Python crypto library, no
+Rationale: it keeps basemark dependency-free (no Python crypto library, no
 network), reuses a trust anchor operators already hold (an `allowed_signers`
 file), and the `-f`/`-s`/`-n` flags are shell-free by construction. Sigstore
 would add a network dependency to a tool whose check path must be fully
@@ -32,15 +32,15 @@ offline, and in-toto is for build provenance, not baseline integrity.
 
 Consequence: signature verification needs `ssh-keygen` on PATH and an
 `allowed_signers` file. A signature that is present but cannot be verified is
-`ML-INT-001` (fail closed); a missing signature is a warning unless
+`BM-INT-001` (fail closed); a missing signature is a warning unless
 `--require-signature` is set.
 
 ## 3. Namespaced signing from day one
 
-Molt's signing namespace is `molt-imago@TheVoidThatConsumes`, deliberately
+Basemark's signing namespace is `basemark-imago@TheVoidThatConsumes`, deliberately
 distinct from tokenwatch/pipewatch's `file`. Rationale: without a namespace,
 a signature over one file is replayable against another file of identical
-bytes, so a tokenwatch baseline signature could authenticate a crafted molt
+bytes, so a tokenwatch baseline signature could authenticate a crafted basemark
 baseline. tokenwatch/pipewatch should adopt their own namespaces
 (`tw-baseline@…`, `pw-baseline@…`) in a future release, with a dual-verify
 migration (accept both namespaces, then reject the old one) before any
@@ -48,16 +48,16 @@ hard cutover.
 
 ## 4. The `.imago` name
 
-`.imago` is molt-specific lingo (the Latin root for "image"/"copy" — the
-recorded copy of a known-good state), chosen because molt is multi-format and
+`.imago` is basemark-specific lingo (the Latin root for "image"/"copy" — the
+recorded copy of a known-good state), chosen because basemark is multi-format and
 does not share the `tw.bsl` / `pw.bsl` baseline convention of its
 single-format siblings. It is hidden (dotfile) because it is tool-owned
-metadata, not something a human edits; `molt baseline --info` is the read
+metadata, not something a human edits; `basemark baseline --info` is the read
 path.
 
 ## 5. One external dependency: PyYAML
 
-Molt adds only `pyyaml>=6.0` to the suite's footprint, and only for
+Basemark adds only `pyyaml>=6.0` to the suite's footprint, and only for
 Kubernetes manifests. Rationale: YAML 1.1 semantics (bools `yes`/`on`, null,
 anchors) are load-bearing for Kubernetes and non-trivial to reimplement
 correctly; PyYAML is already in pipewatch's tree, so the suite's dependency
@@ -83,11 +83,11 @@ filename hints only for the two unambiguous names (`Dockerfile`,
 `Containerfile`, `nginx.conf`). Rationale: extensions lie (`policy.txt`
 containing IAM JSON, a `Dockerfile.prod`), and claiming a file we cannot
 canonicalize would produce a wrong hash. A file no canonicalizer claims is
-simply outside molt's scope.
+simply outside basemark's scope.
 
 ## 8. Severity by finding kind, not by field
 
-Molt compares canonical hashes and cannot attribute a change to a specific
+Basemark compares canonical hashes and cannot attribute a change to a specific
 field without re-diffing, so severity is assigned by finding *kind*:
 drift=HIGH, removal=MEDIUM (coverage loss), addition=LOW (scope expansion),
 format-change=HIGH (possible evasion), integrity=HIGH, gap=HIGH placeholder
@@ -105,7 +105,7 @@ are not implemented in v0.1.0.
 
 Canonicalization input is capped at 10 MiB per file; a baseline at 5 MiB; a
 signed baseline at 5 MiB and a signature at 16 KiB; the `ssh-keygen`
-subprocess has a 30 s timeout and fixed argv (no shell). Rationale: molt
+subprocess has a 30 s timeout and fixed argv (no shell). Rationale: basemark
 reads untrusted files, and these bounds stop pathological input from
 exhausting memory or CPU. Symlinks are skipped via `lstat`; signature and
 baseline writes are atomic (`mkstemp` + `os.replace`).

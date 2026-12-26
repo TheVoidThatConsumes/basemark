@@ -28,6 +28,6 @@
     "nginx": "1.0"
   },
   "timestamp": "2026-12-26T07:56:21.416199+00:00",
-  "tool": "molt",
+  "tool": "basemark",
   "version": 1
 }

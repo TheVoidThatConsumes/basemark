@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to molt are documented in this file. The format follows
+All notable changes to basemark are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -22,13 +22,13 @@ Initial release.
   - nginx configuration (block-structure tokenizer — order preserved, quoted
     args and `$vars` kept, two-space indent).
 - `.imago` baseline: record the canonical hash of every recognized config
-  file, compare on `molt check`, and detect added/removed/changed/format-changed.
+  file, compare on `basemark check`, and detect added/removed/changed/format-changed.
 - Content-aware discovery (format sniffing, not extension-only) with
   `--format`, `--format-override`, `--strip-field`, `--include`/`--exclude`.
 - Ed25519 detached-signature signing and verification of the baseline via
-  `ssh-keygen` (namespace `molt-imago@TheVoidThatConsumes`), with an optional
+  `ssh-keygen` (namespace `basemark-imago@TheVoidThatConsumes`), with an optional
   `--require-signature` gate.
-- Gossamer finding envelope (`molt check --json`, `ML-` prefix) for
+- Gossamer finding envelope (`basemark check --json`, `BM-` prefix) for
   `gossamer audit` integration.
 - Exit-code contract: `0` clean, `1` findings, `2` usage/input error.
 

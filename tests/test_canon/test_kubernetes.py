@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from molt.canon import kubernetes as k8s
-from molt.canon import CanonError
+from basemark.canon import kubernetes as k8s
+from basemark.canon import CanonError
 
 # --- Spec reference example --------------------------------------------------
 

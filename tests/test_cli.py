@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from molt import cli
+from basemark import cli
 
 
 def _run(args, monkeypatch, tmp_path):
@@ -54,9 +54,9 @@ def test_json_envelope_shape(tmp_path, monkeypatch, capsys):
     _write(tmp_path, "policy.json", IAM.replace("GetObject", "PutObject"))
     _run(["check", ".", "--json"], monkeypatch, tmp_path)
     report = json.loads(capsys.readouterr().out)
-    assert report["tool"] == "molt"
+    assert report["tool"] == "basemark"
     assert report["schema_version"] == "1.0"
-    assert report["findings"][0]["id"].startswith("ML-")
+    assert report["findings"][0]["id"].startswith("BM-")
     assert report["summary"]["total"] == 1
 
 

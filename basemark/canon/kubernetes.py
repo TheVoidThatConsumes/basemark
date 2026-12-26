@@ -9,8 +9,8 @@ custom SafeLoader subclass that rejects duplicate mapping keys and non-string
 keys -- both of which PyYAML's safe_load otherwise silently accepts (last-wins
 and arbitrary hashable keys respectively). The timestamp implicit resolver is
 disabled so ISO dates stay strings (spec section 5), matching Kubernetes's own
-YAML-to-JSON behaviour. The value is then serialized with the IAM spec's string
-and number rules (molt.canon.iamjson.serialize), which already sorts object keys
+YABM-to-JSON behaviour. The value is then serialized with the IAM spec's string
+and number rules (basemark.canon.iamjson.serialize), which already sorts object keys
 by Unicode code point and normalizes numbers per RFC 8785.
 
 Security: this module never calls yaml.load (arbitrary-code-exec risk); only
@@ -27,8 +27,8 @@ import yaml
 from yaml.nodes import MappingNode
 from yaml.resolver import BaseResolver
 
-from molt.canon import CanonError, sha256_hex
-from molt.canon import iamjson
+from basemark.canon import CanonError, sha256_hex
+from basemark.canon import iamjson
 
 SPEC_VERSION = "1.0"
 
@@ -139,7 +139,7 @@ def _parse_documents(text):
         for doc in yaml.load_all(text, Loader=_StrictLoader):
             yield doc
     except yaml.YAMLError as exc:
-        # PyYAML errors are terse; wrap with a stable molt message.
+        # PyYAML errors are terse; wrap with a stable basemark message.
         mark = getattr(exc, "problem_mark", None)
         line = mark.line + 1 if mark is not None else None
         problem = getattr(exc, "problem", None) or str(exc)
@@ -176,7 +176,7 @@ def hash_with_strip(text: str, strip_fields) -> str:
     docs = [_strip_document(d) for d in _parse_documents(text) if d is not None]
     for dotted in strip_fields:
         for doc in docs:
-            from molt.canon import strip_field
+            from basemark.canon import strip_field
             strip_field(doc, dotted)
     if not docs:
         return sha256_hex(b"")

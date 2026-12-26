@@ -1,11 +1,11 @@
-"""Baseline record/check for molt's four configuration formats.
+"""Baseline record/check for basemark's four configuration formats.
 
 The baseline is a single JSON document named `.imago` holding the canonical
 hash of every recognized configuration file, keyed by relative POSIX path:
 
     {
       "version": 1,
-      "tool": "molt",
+      "tool": "basemark",
       "timestamp": "2026-12-26T12:00:00Z",
       "format_versions": {"iamjson": "1.0", ...},
       "entries": {
@@ -30,18 +30,18 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from molt.canon import (
+from basemark.canon import (
     IAMJSON, KUBERNETES, SPEC_VERSIONS, FORMATS, CanonError, module_for,
     sha256_hex, strip_field,
 )
-from molt import discover
-from molt import severity as sev
-from molt.envelope import (
+from basemark import discover
+from basemark import severity as sev
+from basemark.envelope import (
     CATEGORY_DRIFT, CATEGORY_FORMAT, CATEGORY_INTEGRITY, CATEGORY_GAP,
 )
 
 FORMAT_VERSION = 1
-TOOL = "molt"
+TOOL = "basemark"
 DEFAULT_BASELINE = ".imago"
 
 # Maximum baseline size: baselines are small JSON documents; a larger one is
@@ -100,7 +100,7 @@ def build_entries(paths, include=None, exclude=None, fmt_override=None,
         try:
             text = p.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
-            continue  # unreadable or binary: outside molt's scope
+            continue  # unreadable or binary: outside basemark's scope
         fmt = discover.detect_format(
             text, rel,
             hint=_override_for(rel, fmt_override, format_overrides),
@@ -190,7 +190,7 @@ def parse_bytes(raw: bytes, source: str = "baseline") -> dict:
     if not isinstance(data, dict) or data.get("version") != FORMAT_VERSION:
         raise BaselineError(f"{source}: unsupported baseline format (version != {FORMAT_VERSION})")
     if data.get("tool") not in (None, TOOL):
-        raise BaselineError(f"{source}: baseline was written by {data.get('tool')!r}, not molt")
+        raise BaselineError(f"{source}: baseline was written by {data.get('tool')!r}, not basemark")
     entries = data.get("entries")
     if not isinstance(entries, dict):
         raise BaselineError(f"{source}: baseline has no entries object")
@@ -222,7 +222,7 @@ def _validate_entry(name, entry) -> None:
 # ---------------------------------------------------------------------------
 
 def compare(recorded: dict, current: dict) -> list[dict]:
-    """Diff recorded and current entries, returning molt finding dicts."""
+    """Diff recorded and current entries, returning basemark finding dicts."""
     findings: list[dict] = []
     for name in sorted(set(recorded) | set(current)):
         old, new = recorded.get(name), current.get(name)
@@ -245,7 +245,7 @@ def _changed(name, old, new):
         "title": f"configuration drifted from baseline: {name}",
         "description": (
             "The canonical hash of this file differs from the recorded baseline. "
-            "Review the change and, if intended, re-record with `molt baseline`."
+            "Review the change and, if intended, re-record with `basemark baseline`."
         ),
         "location": name,
         "evidence": f"baseline {old['sha256'][:12]}… -> current {new['sha256'][:12]}…",
@@ -280,7 +280,7 @@ def _added(name, new):
         "title": f"new configuration not in baseline: {name}",
         "description": (
             "This file is present in the scan but was not recorded in the "
-            "baseline. If intended, add it with `molt baseline`."
+            "baseline. If intended, add it with `basemark baseline`."
         ),
         "location": name,
         "evidence": f"current {new['sha256'][:12]}…",
@@ -307,14 +307,14 @@ def _format_change(name, old, new):
 
 
 def gap_finding(rel: str, message: str):
-    """ML-GAP-001: a recognized config file could not be canonicalized."""
+    """BM-GAP-001: a recognized config file could not be canonicalized."""
     return {
         "subtype": "GAP",
         "severity": sev.GAP,
         "category": CATEGORY_GAP,
         "title": f"configuration could not be canonicalized: {rel}",
         "description": (
-            f"Molt recognized this file as configuration but could not produce "
+            f"Basemark recognized this file as configuration but could not produce "
             f"a canonical hash: {message}. Nothing was silently skipped; fix "
             "the file or re-record the baseline."
         ),
@@ -325,14 +325,14 @@ def gap_finding(rel: str, message: str):
 
 
 def no_baseline_finding():
-    """ML-GAP-002: no baseline exists, so drift cannot be evaluated."""
+    """BM-GAP-002: no baseline exists, so drift cannot be evaluated."""
     return {
         "subtype": "GAP",
         "severity": sev.GAP,
         "category": CATEGORY_GAP,
         "title": "no baseline exists — nothing to compare against",
         "description": (
-            "No .imago baseline was found. Record one with `molt baseline` "
+            "No .imago baseline was found. Record one with `basemark baseline` "
             "before drift can be detected."
         ),
         "location": DEFAULT_BASELINE,
@@ -341,7 +341,7 @@ def no_baseline_finding():
 
 
 def integrity_finding(path: str, message: str):
-    """ML-INT-001: baseline signature present but could not be verified."""
+    """BM-INT-001: baseline signature present but could not be verified."""
     return {
         "subtype": "INT",
         "severity": sev.INTEGRITY,

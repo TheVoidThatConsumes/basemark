@@ -3,7 +3,7 @@
 The reference vectors live in tests/fixtures/iamjson-canonical-form.reference.json,
 vendored from gossamer-suite/specs/fixtures (the executable definition shared
 by the spec, its tests, and the SHA-256 pin). This test file replays every
-vector through molt.canon.iamjson so the vendored canonicalizer cannot drift
+vector through basemark.canon.iamjson so the vendored canonicalizer cannot drift
 from the frozen spec silently.
 """
 
@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from molt.canon import iamjson as iam
-from molt.canon import CanonError
+from basemark.canon import iamjson as iam
+from basemark.canon import CanonError
 
 FIXTURE = Path(__file__).parent / "fixtures" / "iamjson-canonical-form.reference.json"
 

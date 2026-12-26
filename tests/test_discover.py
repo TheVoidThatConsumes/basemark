@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from molt import discover
-from molt.canon import IAMJSON, DOCKERFILE, KUBERNETES, NGINX
+from basemark import discover
+from basemark.canon import IAMJSON, DOCKERFILE, KUBERNETES, NGINX
 
 
 def test_detect_format_by_content():

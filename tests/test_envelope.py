@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import re
 
-from molt import envelope as env
-from molt import baseline as bsl
+from basemark import envelope as env
+from basemark import baseline as bsl
 
-ID_RE = re.compile(r"^ML-[A-Z0-9]+-\d{3,}$")
+ID_RE = re.compile(r"^BM-[A-Z0-9]+-\d{3,}$")
 
 
 def test_assign_ids_deterministic_and_unique():
@@ -37,7 +37,7 @@ def test_build_envelope_schema_required_keys():
     ]
     report = env.build_envelope(findings, repo=".")
     assert report["schema_version"] == "1.0"
-    assert report["tool"] == "molt"
+    assert report["tool"] == "basemark"
     assert "timestamp" in report and "repo" in report
     assert "findings" in report and "summary" in report
     assert report["summary"]["total"] == 1

@@ -1,6 +1,6 @@
 name: release
 
-# Publishes molt-cli to PyPI via Trusted Publishing (OIDC) on tag push -- no
+# Publishes basemark to PyPI via Trusted Publishing (OIDC) on tag push -- no
 # API tokens, and PyPI records a PEP 740 attestation for every artifact.
 # The PyPI trusted publisher points at this repository and this workflow.
 on:

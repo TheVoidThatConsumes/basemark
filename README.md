@@ -1,8 +1,8 @@
-<h1 align="center">Molt</h1>
+<h1 align="center">Basemark</h1>
 
 
 
-Molt canonicalizes security-sensitive configuration into a deterministic form **before** hashing it, so a change that only touches formatting, key order, or whitespace never registers as drift while every *semantic* change does. It records these hashes in a signed baseline (`.imago`) and exits non-zero when any tracked file changes, is removed, changes format, or stops being hashable.
+Basemark canonicalizes security-sensitive configuration into a deterministic form **before** hashing it, so a change that only touches formatting, key order, or whitespace never registers as drift while every *semantic* change does. It records these hashes in a signed baseline (`.imago`) and exits non-zero when any tracked file changes, is removed, changes format, or stops being hashable.
 
 Supported formats:
 
@@ -18,16 +18,16 @@ Supported formats:
 ## Quick start
 
 ```console
-$ molt baseline            # hash recognized config, write .imago
+$ basemark baseline            # hash recognized config, write .imago
 recorded 4 configuration file(s) in .imago
 
-$ molt check               # compare the tree against .imago
-molt: clean — no drift detected
+$ basemark check               # compare the tree against .imago
+basemark: clean — no drift detected
 
 $ echo '{"Statement": [{"Effect": "Allow", "Action": ["*"], "Resource": "*"}]}' > policy.json
-$ molt check
-molt: 1 finding(s)
-  ML-DRIFT-001   HIGH     config-drift
+$ basemark check
+basemark: 1 finding(s)
+  BM-DRIFT-001   HIGH     config-drift
       configuration drifted from baseline: policy.json
       baseline 1d4e… -> current 9b2f…
 ```
@@ -37,14 +37,14 @@ Exit codes: `0` clean, `1` findings present (drift, coverage gap, or integrity),
 ## Commands
 
 ```
-molt baseline [PATH...]        record a baseline (default: .imago)
-molt check [PATH...]           compare against the baseline; exit 1 on drift
-molt sign [--key PATH]         sign the baseline  -> .imago.sig
-molt verify                    verify the baseline signature
-molt [PATH...]                 alias for `molt check`
+basemark baseline [PATH...]        record a baseline (default: .imago)
+basemark check [PATH...]           compare against the baseline; exit 1 on drift
+basemark sign [--key PATH]         sign the baseline  -> .imago.sig
+basemark verify                    verify the baseline signature
+basemark [PATH...]                 alias for `basemark check`
 ```
 
-`molt check --json` emits the shared Gossamer finding envelope (`schema/finding-envelope.schema.json`), which is what `gossamer audit` consumes.
+`basemark check --json` emits the shared Gossamer finding envelope (`schema/finding-envelope.schema.json`), which is what `gossamer audit` consumes.
 
 ### Common flags
 
@@ -57,7 +57,7 @@ molt [PATH...]                 alias for `molt check`
 
 ### Discovery is content-aware
 
-Molt does not guess format from file extension alone. Each canonicalizer exposes a conservative `detect(text)`, and molt asks them in priority order (`Dockerfile`/`Containerfile`/`nginx.conf` names are matched first). A file not claimed by any is outside molt's scope and is neither baselined nor scanned, and at such never produces a wrong hash.
+Basemark does not guess format from file extension alone. Each canonicalizer exposes a conservative `detect(text)`, and basemark asks them in priority order (`Dockerfile`/`Containerfile`/`nginx.conf` names are matched first). A file not claimed by any is outside basemark's scope and is neither baselined nor scanned, and at such never produces a wrong hash.
 
 Files that *look* like configuration but cannot be canonicalized (invalid JSON, duplicate YAML keys, unbalanced nginx braces) become **coverage-gap findings** (`non_scored: true`), not silent skips.
 
@@ -67,14 +67,14 @@ Files that *look* like configuration but cannot be canonicalized (invalid JSON, 
 ## Installation
 
 ```console
-$ pip install molt-cli
+$ pip install basemark
 ```
 
 Requires Python 3.10+ and OpenSSH's `ssh-keygen` (for signing/verification only). The sole dependency is `pyyaml>=6.0`.
 
 ## Integration with gossamer-suite
 
-Molt is a member of the [gossamer-suite](https://github.com/TheVoidThatConsumes/gossamer-suite). The suite's registry invokes `molt check --json` (finding prefix `ML-`) and validates the envelope against its schema. See `DECISIONS.md` for the design record.
+Basemark is a member of the [gossamer-suite](https://github.com/TheVoidThatConsumes/gossamer-suite). The suite's registry invokes `basemark check --json` (finding prefix `BM-`) and validates the envelope against its schema. See `DECISIONS.md` for the design record.
 
 ## Development
 

@@ -1,14 +1,14 @@
-"""signing.py — Ed25519 detached signatures for the molt baseline (`.imago`).
+"""signing.py — Ed25519 detached signatures for the basemark baseline (`.imago`).
 
-OpenSSH's ssh-keygen is the crypto backend, so molt stays dependency-free: no
+OpenSSH's ssh-keygen is the crypto backend, so basemark stays dependency-free: no
 Python crypto library is imported. A signature is a sibling file over the
 exact bytes of the signed baseline:
 
     .imago      -> .imago.sig
 
-The namespace is `molt-imago@TheVoidThatConsumes`, deliberately distinct from
+The namespace is `basemark-imago@TheVoidThatConsumes`, deliberately distinct from
 tokenwatch/pipewatch's `file` namespace so a signature from another tool can
-never be replayed against a molt baseline (and vice versa).
+never be replayed against a basemark baseline (and vice versa).
 
 Verification is deliberately conservative (fail closed):
 
@@ -21,7 +21,7 @@ Verification is deliberately conservative (fail closed):
     mandatory gate and existing repositories must keep working.
 
 The trust anchor is an allowed_signers file (--allowed-signers,
-MOLT_ALLOWED_SIGNERS, or .github/allowed_signers in the repo). The signer
+BASEMARK_ALLOWED_SIGNERS, or .github/allowed_signers in the repo). The signer
 identity defaults to the first principal in that file.
 
 This module is vendored from tokenwatch's signing.py and differs only in the
@@ -36,8 +36,8 @@ import tempfile
 from pathlib import Path
 
 SIGNATURE_SUFFIX = ".sig"
-DEFAULT_NAMESPACE = "molt-imago@TheVoidThatConsumes"
-ALLOWED_SIGNERS_ENV = "MOLT_ALLOWED_SIGNERS"
+DEFAULT_NAMESPACE = "basemark-imago@TheVoidThatConsumes"
+ALLOWED_SIGNERS_ENV = "BASEMARK_ALLOWED_SIGNERS"
 DEFAULT_ALLOWED_SIGNERS = Path(".github") / "allowed_signers"
 
 # Bounds: a baseline is a small JSON document, a signature is tiny. These are
@@ -71,7 +71,7 @@ def resolve_allowed_signers(explicit=None, root="."):
     """Resolve the trust anchor, in precedence order:
 
     1. an explicit --allowed-signers path,
-    2. $MOLT_ALLOWED_SIGNERS,
+    2. $BASEMARK_ALLOWED_SIGNERS,
     3. <root>/.github/allowed_signers when it exists.
 
     Returns None when nothing is configured (signatures then cannot be
@@ -199,7 +199,7 @@ def verify_detached_bytes(data, sig_path, allowed_signers=None, identity=None,
     # path: the file is attacker-writable and could be swapped or resized
     # between our bound check and ssh-keygen's own read (TOCTOU).
     try:
-        with tempfile.TemporaryDirectory(prefix="molt-verify-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="basemark-verify-") as tmp:
             bounded_sig = Path(tmp) / "signature.sig"
             bounded_sig.write_bytes(sig_data)
             proc = subprocess.run(
@@ -224,7 +224,7 @@ def sign_detached(file_path, key=None, namespace=DEFAULT_NAMESPACE,
     key may be a private key path or a .pub file whose private half is held by
     ssh-agent. When key is None the first existing default public key is used,
     so an agent-loaded key can sign without any private key on disk. The key
-    contents are never read or printed by molt.
+    contents are never read or printed by basemark.
     """
     file_path = Path(file_path)
     if not file_path.is_file():
@@ -247,7 +247,7 @@ def sign_detached(file_path, key=None, namespace=DEFAULT_NAMESPACE,
     # ssh-keygen silently keeps an existing .sig instead of replacing it, so
     # sign a staged copy of the exact bytes and atomically install the result.
     # A failed re-sign then leaves the previous signature untouched.
-    with tempfile.TemporaryDirectory(prefix="molt-sign-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="basemark-sign-") as tmp:
         staged = Path(tmp) / file_path.name
         try:
             shutil.copyfile(file_path, staged)
@@ -354,6 +354,6 @@ def check_detached_signature(file_path, data=None, allowed_signers=None,
         warnings.append(
             f"{file_path} has no Ed25519 signature ({sig_path.name}); an "
             f"allowed signers file is configured, so CI should require one "
-            f"(molt sign)"
+            f"(basemark sign)"
         )
     return warnings, None

@@ -11,8 +11,8 @@ import shutil
 
 import pytest
 
-from molt import signing
-from molt.signing import SignatureError
+from basemark import signing
+from basemark.signing import SignatureError
 
 HAS_KEYGEN = shutil.which("ssh-keygen") is not None
 
@@ -24,7 +24,7 @@ def test_signature_path_is_sibling():
 
 
 def test_resolve_allowed_signers_precedence(tmp_path, monkeypatch):
-    monkeypatch.delenv("MOLT_ALLOWED_SIGNERS", raising=False)
+    monkeypatch.delenv("BASEMARK_ALLOWED_SIGNERS", raising=False)
     explicit = tmp_path / "explicit"
     explicit.write_text("alice key\n")
     # explicit wins
@@ -32,10 +32,10 @@ def test_resolve_allowed_signers_precedence(tmp_path, monkeypatch):
     # env wins over default
     env_file = tmp_path / "env"
     env_file.write_text("bob key\n")
-    monkeypatch.setenv("MOLT_ALLOWED_SIGNERS", str(env_file))
+    monkeypatch.setenv("BASEMARK_ALLOWED_SIGNERS", str(env_file))
     assert signing.resolve_allowed_signers() == env_file
     # nothing configured -> None
-    monkeypatch.delenv("MOLT_ALLOWED_SIGNERS")
+    monkeypatch.delenv("BASEMARK_ALLOWED_SIGNERS")
     assert signing.resolve_allowed_signers(root=tmp_path) is None
 
 
@@ -80,7 +80,7 @@ def test_sign_and_verify_round_trip(tmp_path):
         check=True,
     )
     allowed = tmp_path / "allowed_signers"
-    principal = "molt@test"
+    principal = "basemark@test"
     allowed.write_text(f"{principal} { (key.with_suffix('.pub')).read_text().strip() }\n")
 
     target = tmp_path / ".imago"

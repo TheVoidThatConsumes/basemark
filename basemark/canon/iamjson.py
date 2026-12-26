@@ -5,7 +5,7 @@ Vendored from gossamer-suite/specs/reference/iamjson_canonical.py, the
 executable definition shared by the spec's fixtures and tests. The
 canonicalization logic is IDENTICAL to the reference implementation and
 must not drift from it: a hash dispute cites the spec, and both sides
-must be able to reproduce it. The only molt-side additions are detect()
+must be able to reproduce it. The only basemark-side additions are detect()
 (format sniffing) and the CanonError alias.
 
 Deliberate deviation from RFC 8785 (JCS), recorded in the spec section 1:
@@ -23,10 +23,10 @@ import json
 import math
 import re
 
-from molt.canon import CanonError, sha256_hex
+from basemark.canon import CanonError, sha256_hex
 
 # CanonicalizationError is the reference implementation's exception name;
-# molt callers catch CanonError. Same class, both names exported.
+# basemark callers catch CanonError. Same class, both names exported.
 CanonicalizationError = CanonError
 
 SPEC_VERSION = "1.0"
@@ -37,7 +37,7 @@ _STRIP_TOP_LEVEL = ("id",)
 
 
 # ---------------------------------------------------------------------------
-# Detection (molt addition -- not part of the frozen reference)
+# Detection (basemark addition -- not part of the frozen reference)
 # ---------------------------------------------------------------------------
 
 # Cheap structural sniff: an IAM policy document is a JSON object carrying
@@ -54,7 +54,7 @@ _DETECT_RE = re.compile(
 def detect(text: str) -> bool:
     """True when text looks like an AWS IAM policy document.
 
-    Content-aware on purpose: molt must not claim every .json file. The
+    Content-aware on purpose: basemark must not claim every .json file. The
     sniff requires policy-shaped keys AND a successful strict parse (which
     is also where duplicate keys / NaN rejection happens for real files).
     """
@@ -71,7 +71,7 @@ def detect(text: str) -> bool:
     # A policy document has Statement as a top-level key or is a bare
     # statement-shaped object. Anything else that merely mentions the keys
     # (e.g. a CloudFormation template embedding policies) is not claimed:
-    # molt canonicalizes whole documents, not embedded fragments.
+    # basemark canonicalizes whole documents, not embedded fragments.
     if isinstance(value, dict) and (
         "Statement" in value or ("Effect" in value and "Action" in value)
     ):
@@ -227,7 +227,7 @@ def canonicalize_text(text):
 
 
 def canonical_bytes(text):
-    """Molt contract: text in, canonical UTF-8 bytes out."""
+    """Basemark contract: text in, canonical UTF-8 bytes out."""
     if isinstance(text, bytes):
         text = text.decode("utf-8")
     return canonicalize_text(text).encode("utf-8")
@@ -238,7 +238,7 @@ def canonical_hash(value):
 
     NOTE: unlike the sibling canonicalizers, this takes a PARSED value
     (reference-API compatibility). canonical_hash_text takes the text form
-    molt's baseline layer uses uniformly.
+    basemark's baseline layer uses uniformly.
     """
     # Guard against the silent-wrong-hash footgun: hashing raw text here would
     # serialize it as a JSON string literal, not parse it. The text entry

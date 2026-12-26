@@ -1,5 +1,5 @@
 [project]
-name = "molt-cli"
+name = "basemark"
 version = "0.1.0"
 description = "Configuration drift detection tool with multi-supported config canonicalization (IAM JSON, Dockerfiles, Kubernetes, nginx)."
 readme = "README.md"
@@ -26,23 +26,23 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/TheVoidThatConsumes/molt"
-Source = "https://github.com/TheVoidThatConsumes/molt"
-"Bug Tracker" = "https://github.com/TheVoidThatConsumes/molt/issues"
-Documentation = "https://github.com/TheVoidThatConsumes/molt#readme"
+Homepage = "https://github.com/TheVoidThatConsumes/basemark"
+Source = "https://github.com/TheVoidThatConsumes/basemark"
+"Bug Tracker" = "https://github.com/TheVoidThatConsumes/basemark/issues"
+Documentation = "https://github.com/TheVoidThatConsumes/basemark#readme"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "build>=1.0"]
 
 [project.scripts]
-molt = "molt.cli:main"
+basemark = "basemark.cli:main"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["molt"]
+packages = ["basemark"]
 
 [build-system]
 requires = ["hatchling"]

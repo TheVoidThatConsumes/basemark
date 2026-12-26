@@ -25,7 +25,7 @@ jobs:
         run: python -m pytest tests/ -q
 
   self-audit:
-    # molt audits itself: the committed examples/ are baselined in .imago and
+    # basemark audits itself: the committed examples/ are baselined in .imago and
     # signed; drift or a tampered baseline must fail the gate.
     runs-on: ubuntu-latest
     steps:
@@ -41,6 +41,6 @@ jobs:
           test -s .imago.sig
           ssh-keygen -Y verify -f .github/allowed_signers \
             -I lyricalluxor@gmail.com \
-            -n molt-imago@TheVoidThatConsumes -s .imago.sig < .imago
-      - name: molt check (gate on drift, require signature)
-        run: molt check examples/ --require-signature
+            -n basemark-imago@TheVoidThatConsumes -s .imago.sig < .imago
+      - name: basemark check (gate on drift, require signature)
+        run: basemark check examples/ --require-signature

@@ -1,4 +1,4 @@
-"""Canonical form modules for molt's four supported configuration formats.
+"""Canonical form modules for basemark's four supported configuration formats.
 
 Each module exposes the same three-function contract:
 
@@ -12,7 +12,7 @@ Each module exposes the same three-function contract:
         Deterministic UTF-8 bytes of the canonical form. Two inputs that
         are semantically equivalent produce identical bytes; any semantic
         difference produces different bytes. Formatting-only differences
-        produce identical bytes -- that is the whole point of molt.
+        produce identical bytes -- that is the whole point of basemark.
 
     canonical_hash(text: str) -> str
         SHA-256 hex digest of canonicalize(). This is what baselines store.
@@ -20,7 +20,7 @@ Each module exposes the same three-function contract:
 Canonicalization errors raise CanonError (from canon.__init__) with a
 message naming the problem and, where known, the line. A file that cannot
 be canonicalized has no hash and becomes a non-scored coverage-gap finding
-at the CLI level -- molt never silently skips it.
+at the CLI level -- basemark never silently skips it.
 """
 
 from __future__ import annotations
@@ -91,15 +91,15 @@ SPEC_VERSIONS = {
 def module_for(fmt: str):
     """Return the canonicalizer module for a format name, or None."""
     if fmt == IAMJSON:
-        from molt.canon import iamjson
+        from basemark.canon import iamjson
         return iamjson
     if fmt == DOCKERFILE:
-        from molt.canon import dockerfile
+        from basemark.canon import dockerfile
         return dockerfile
     if fmt == KUBERNETES:
-        from molt.canon import kubernetes
+        from basemark.canon import kubernetes
         return kubernetes
     if fmt == NGINX:
-        from molt.canon import nginx
+        from basemark.canon import nginx
         return nginx
     return None

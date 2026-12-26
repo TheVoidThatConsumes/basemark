@@ -1,8 +1,8 @@
-"""Content-aware format discovery and file walking for molt.
+"""Content-aware format discovery and file walking for basemark.
 
-Molt discovers configuration files by content, not extension: each
-canonicalizer exposes a conservative `detect(text)` and molt asks them in a
-fixed priority order. A file no canonicalizer claims is simply outside molt's
+Basemark discovers configuration files by content, not extension: each
+canonicalizer exposes a conservative `detect(text)` and basemark asks them in a
+fixed priority order. A file no canonicalizer claims is simply outside basemark's
 scope (like tokenwatch skipping binary files) -- it is neither baselined nor
 scanned, and never produces a wrong hash.
 
@@ -17,11 +17,11 @@ import os
 import stat
 from pathlib import Path
 
-from molt.canon import IAMJSON, DOCKERFILE, KUBERNETES, NGINX, FORMATS
-from molt.canon import iamjson, dockerfile, kubernetes, nginx
+from basemark.canon import IAMJSON, DOCKERFILE, KUBERNETES, NGINX, FORMATS
+from basemark.canon import iamjson, dockerfile, kubernetes, nginx
 
 # Directories we never walk into: VCS internals, build/dependency noise, and
-# molt's own ledger workspace.
+# basemark's own ledger workspace.
 DEFAULT_EXCLUDE_DIRS = {
     ".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv", "venv",
     "dist", "build", ".tox", ".mypy_cache", ".pytest_cache", ".superpowers",
@@ -42,7 +42,7 @@ BINARY_EXTENSIONS = {
     ".db", ".sqlite", ".sqlite3", ".pem", ".key", ".crt", ".der", ".sig",
 }
 
-# Extensions that could hold one of molt's four formats. Files with any other
+# Extensions that could hold one of basemark's four formats. Files with any other
 # extension (source code, docs, lockfiles) are not walked: a drift detector
 # tracks configuration, not a repo's .py/.md/.toml files, and source files
 # frequently embed config examples as string literals that would otherwise be
@@ -89,11 +89,11 @@ def is_binary_path(path: Path) -> bool:
 
 
 def is_config_candidate(path: Path) -> bool:
-    """True when a path could hold one of molt's four formats.
+    """True when a path could hold one of basemark's four formats.
 
     Extensionless files and config extensions are candidates; anything else
     (source code, docs) is skipped. Explicitly-named paths bypass this filter
-    in the walker (see iter_files), so `molt baseline policy.txt` still works.
+    in the walker (see iter_files), so `basemark baseline policy.txt` still works.
     """
     return path.suffix == "" or path.suffix.lower() in CONFIG_EXTENSIONS
 

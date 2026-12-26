@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from molt.canon import dockerfile as df
-from molt.canon import CanonError
+from basemark.canon import dockerfile as df
+from basemark.canon import CanonError
 
 # --- Spec reference example -------------------------------------------------
 
