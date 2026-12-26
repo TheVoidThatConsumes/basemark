@@ -22,11 +22,26 @@ replayed against a molt baseline.
 ## Version bump
 
 `__version__` in `molt/_version.py` and `version` in `pyproject.toml` move
-together. Keep them in sync manually (no packaging test pins them yet).
+together; `tests/test_packaging.py` pins them. Bump both, commit, and tag
+`vX.Y.Z` — the release workflow asserts the tag equals the package version.
 
 ## Build and publish
 
+Publishing is tag-triggered via `.github/workflows/release.yml` using PyPI
+**Trusted Publishing** (OIDC — no API token) with a PEP 740 provenance
+attestation on every artifact. To cut a release:
+
+```
+git tag -a v0.1.0 -m "molt 0.1.0"
+git push origin v0.1.0
+```
+
+The workflow runs the test suite, checks the tag against the version, builds,
+and publishes. Register the trusted publisher on PyPI once (owner/maintainer
+→ Publishing → add a new pending publisher for this repo + release.yml).
+
+To build locally without publishing:
+
 ```
 python -m build
-python -m twine upload dist/*
 ```
