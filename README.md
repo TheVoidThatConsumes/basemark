@@ -1,6 +1,6 @@
-# molt
 
-Configuration drift detection tool for the [Gossamer](https://github.com/TheVoidThatConsumes/gossamer-suite) supply-chain security suite.
+
+
 
 Molt canonicalizes security-sensitive configuration into a deterministic form **before** hashing it, so a change that only touches formatting, key order, or whitespace never registers as drift while every *semantic* change does. It records these hashes in a signed baseline (`.imago`) and exits non-zero when any tracked file changes, is removed, changes format, or stops being hashable.
 
