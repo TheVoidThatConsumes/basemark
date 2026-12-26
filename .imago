@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "examples/Dockerfile": {
+      "format": "dockerfile",
+      "format_version": "1.0",
+      "sha256": "0dc3d3aac5773c0ebfc9c209f3f579f90576c43e0f8cbcd4bf802d3598bc3220"
+    },
+    "examples/iam/policy.json": {
+      "format": "iamjson",
+      "format_version": "1.0",
+      "sha256": "594f1c13f093936ef74fec6798316b5ef630a3c7c1765cfb9d9f0b7953dc84a7"
+    },
+    "examples/k8s/pod.yaml": {
+      "format": "kubernetes",
+      "format_version": "1.0",
+      "sha256": "b824da7d7ddfbc1b0fe0fc3139eecdf8ba2e2803a8939046e69e47adfda43ac4"
+    },
+    "examples/nginx/nginx.conf": {
+      "format": "nginx",
+      "format_version": "1.0",
+      "sha256": "3c40abde9ff1fd9b4df9c526e2d956d7db7be76d82d8b182e09aa52390579896"
+    }
+  },
+  "format_versions": {
+    "dockerfile": "1.0",
+    "iamjson": "1.0",
+    "kubernetes": "1.0",
+    "nginx": "1.0"
+  },
+  "timestamp": "2026-12-26T07:56:21.416199+00:00",
+  "tool": "molt",
+  "version": 1
+}

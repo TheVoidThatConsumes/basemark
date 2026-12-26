@@ -1,0 +1,48 @@
+[project]
+name = "molt-cli"
+version = "0.1.0"
+description = "Configuration drift detection for the Gossamer supply chain security suite. Canonicalizes IAM JSON, Dockerfile, Kubernetes and nginx configuration before hashing, so formatting-only changes never register as drift and every semantic change does."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "David Obi" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Environment :: Console",
+    "Topic :: Security",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    # Kubernetes manifest canonicalization parses YAML. PyYAML is the same
+    # dependency pipewatch already carries, so the suite's footprint stays
+    # one external package.
+    "pyyaml>=6.0,<7.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/TheVoidThatConsumes/molt"
+Source = "https://github.com/TheVoidThatConsumes/molt"
+"Bug Tracker" = "https://github.com/TheVoidThatConsumes/molt/issues"
+Documentation = "https://github.com/TheVoidThatConsumes/molt#readme"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+molt = "molt.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["molt"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
