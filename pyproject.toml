@@ -1,7 +1,7 @@
 [project]
 name = "molt-cli"
 version = "0.1.0"
-description = "Configuration drift detection for the Gossamer supply chain security suite. Canonicalizes IAM JSON, Dockerfile, Kubernetes and nginx configuration before hashing, so formatting-only changes never register as drift and every semantic change does."
+description = "Configuration drift detection tool with multi-supported config canonicalization (IAM JSON, Dockerfiles, Kubernetes, nginx)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
