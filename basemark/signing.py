@@ -17,8 +17,9 @@ Verification is deliberately conservative (fail closed):
     subprocess has a timeout;
   * a signature that is present but cannot be verified raises -- callers
     decide whether that becomes an integrity finding or a hard error;
-  * a missing signature is only a warning, because the CI-side check is the
-    mandatory gate and existing repositories must keep working.
+  * the CLI refuses a missing signature when an allowed_signers anchor is
+    configured (and with --require-signature unconditionally); repositories
+    with no anchor configured keep working unsigned.
 
 The trust anchor is an allowed_signers file (--allowed-signers,
 BASEMARK_ALLOWED_SIGNERS, or .github/allowed_signers in the repo). The signer

@@ -32,8 +32,9 @@ offline, and in-toto is for build provenance, not baseline integrity.
 
 Consequence: signature verification needs `ssh-keygen` on PATH and an
 `allowed_signers` file. A signature that is present but cannot be verified is
-`BM-INT-001` (fail closed); a missing signature is a warning unless
-`--require-signature` is set.
+`BM-INT-001` (fail closed). A missing signature is refused whenever an
+`allowed_signers` anchor is configured, and `--require-signature` refuses it
+even without an anchor; unsigned repositories with no anchor keep working.
 
 ## 3. Namespaced signing from day one
 

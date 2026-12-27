@@ -1,0 +1,4 @@
+# Trust anchor, baseline and CI: owner review required (needs branch protection).
+/.github/ @TheVoidThatConsumes
+/.imago @TheVoidThatConsumes
+/.imago.sig @TheVoidThatConsumes

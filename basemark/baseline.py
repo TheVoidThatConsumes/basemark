@@ -124,14 +124,34 @@ def build_entries(paths, include=None, exclude=None, fmt_override=None,
 # Baseline document: build, write, load, validate
 # ---------------------------------------------------------------------------
 
-def document(entries: dict, timestamp=None) -> dict:
-    return {
+def document(entries: dict, timestamp=None, options=None) -> dict:
+    doc = {
         "version": FORMAT_VERSION,
         "tool": TOOL,
         "timestamp": timestamp or datetime.now(timezone.utc).isoformat(),
         "format_versions": dict(SPEC_VERSIONS),
         "entries": entries,
     }
+    if options:
+        doc["options"] = options
+    return doc
+
+
+def parse_options(raw: bytes) -> dict:
+    """Recorded scan options from bytes that already passed parse_bytes()."""
+    options = json.loads(raw.decode("utf-8")).get("options", {})
+    if not isinstance(options, dict):
+        raise BaselineError("baseline options is not an object")
+    fmt = options.get("format")
+    strips = options.get("strip_fields", [])
+    overrides = options.get("format_overrides", {})
+    if (fmt not in (None, *FORMATS)
+            or not isinstance(strips, list)
+            or not all(isinstance(s, str) for s in strips)
+            or not isinstance(overrides, dict)
+            or not all(v in FORMATS for v in overrides.values())):
+        raise BaselineError("baseline options are malformed")
+    return options
 
 
 def write(path, doc: dict) -> None:

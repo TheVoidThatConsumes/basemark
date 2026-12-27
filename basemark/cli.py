@@ -79,7 +79,12 @@ def cmd_baseline(args):
         print(f"error: {len(gaps)} file(s) could not be canonicalized; "
               "fix them before recording", file=sys.stderr)
         return 2
-    doc = bsl.document(entries)
+    options = {key: value for key, value in (
+        ("format", args.format),
+        ("strip_fields", args.strip_field),
+        ("format_overrides", overrides),
+    ) if value}
+    doc = bsl.document(entries, options=options)
     bsl.write(args.baseline, doc)
     print(f"recorded {len(entries)} configuration file(s) in {args.baseline}")
     for fmt in FORMATS:
@@ -115,7 +120,9 @@ def _verify_signature(baseline_path, data, args):
     try:
         warnings, _sig = signing.check_detached_signature(
             baseline_path, data=data, allowed_signers=allowed,
-            identity=args.identity, require_signature=args.require_signature,
+            identity=args.identity,
+            # Deleting .sig must not downgrade tamper to a warning.
+            require_signature=args.require_signature or allowed is not None,
         )
         return [], warnings
     except signing.SignatureError as exc:
@@ -146,14 +153,16 @@ def cmd_check(args):
 
         try:
             recorded = bsl.parse_bytes(data, source=str(baseline_path))
+            options = bsl.parse_options(data)
         except bsl.BaselineError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
 
         entries, gaps = bsl.build_entries(
             args.paths, include=args.include, exclude=args.exclude,
-            fmt_override=args.format, strip_fields=args.strip_field,
-            format_overrides=overrides,
+            fmt_override=args.format or options.get("format"),
+            strip_fields=args.strip_field or options.get("strip_fields", []),
+            format_overrides=overrides or options.get("format_overrides", {}),
         )
         for rel, msg in gaps:
             findings.append(bsl.gap_finding(rel, msg))
@@ -255,15 +264,6 @@ def build_parser():
     _add_signature_args(p_verify)
     p_verify.set_defaults(func=cmd_verify)
 
-    # Bare `basemark [PATH...]` is an alias for `check`: give the top-level parser
-    # the same scan/json/signature flags so the alias behaves identically.
-    _add_scan_args(parser)
-    parser.add_argument("--json", action="store_true",
-                        help="emit the Gossamer finding envelope as JSON")
-    _add_signature_args(parser)
-    parser.add_argument("--require-signature", action="store_true",
-                        help="fail if the baseline has no signature")
-    parser.set_defaults(func=cmd_check)
     return parser
 
 
@@ -273,9 +273,40 @@ def _dispatch_baseline(args):
     return cmd_baseline(args)
 
 
+_COMMANDS = ("baseline", "check", "sign", "verify")
+_VALUE_FLAGS = {
+    "--baseline", "--format", "--format-override", "--strip-field",
+    "--include", "--exclude", "--allowed-signers", "--identity", "--key",
+}
+
+
+def _normalize_argv(argv):
+    """Put the subcommand first, defaulting to `check`.
+
+    argparse subparsers overwrite flags given before the subcommand with their
+    defaults, which would silently drop e.g. --require-signature.
+    """
+    if argv and argv[0] in ("-h", "--help", "--version"):
+        return argv
+    skip = False
+    for i, token in enumerate(argv):
+        if skip:
+            skip = False
+        elif token == "--":
+            break
+        elif token.startswith("-"):
+            skip = token in _VALUE_FLAGS
+        elif token in _COMMANDS:
+            return [token, *argv[:i], *argv[i + 1:]]
+        else:
+            break
+    return ["check", *argv]
+
+
 def main(argv=None):
     parser = build_parser()
-    args = parser.parse_args(argv)
+    argv = sys.argv[1:] if argv is None else list(argv)
+    args = parser.parse_args(_normalize_argv(argv))
     try:
         return args.func(args)
     except (bsl.BaselineError, signing.SignatureError) as exc:
