@@ -1,7 +1,5 @@
 <h1 align="center">Basemark</h1>
 
-
-
 Basemark canonicalizes security-sensitive configuration into a deterministic form **before** hashing it, so a change that only touches formatting, key order, or whitespace never registers as drift while every *semantic* change does. It records these hashes in a signed baseline (`.imago`) and exits non-zero when any tracked file changes, is removed, changes format, or stops being hashable.
 
 Supported formats:
@@ -12,8 +10,6 @@ Supported formats:
 | Dockerfile / Containerfile | structural tokenizer (directives honoured, continuations joined, heredocs, exec-form JSON) |
 | Kubernetes manifest (YAML/JSON) | YAML 1.1 parse, duplicate/non-string keys rejected, server-injected metadata + `status` stripped |
 | nginx configuration | block-structure tokenizer (order preserved, quoted args and `$vars` kept, two-space indent) |
-
-
 
 ## Quick start
 
@@ -60,9 +56,6 @@ basemark [PATH...]                 alias for `basemark check`
 Basemark does not guess format from file extension alone. Each canonicalizer exposes a conservative `detect(text)`, and basemark asks them in priority order (`Dockerfile`/`Containerfile`/`nginx.conf` names are matched first). A file not claimed by any is outside basemark's scope and is neither baselined nor scanned, and at such never produces a wrong hash.
 
 Files that *look* like configuration but cannot be canonicalized (invalid JSON, duplicate YAML keys, unbalanced nginx braces) become **coverage-gap findings** (`non_scored: true`), not silent skips.
-
-
-
 
 ## Installation
 
