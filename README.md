@@ -53,11 +53,7 @@ basemark [PATH...]                 alias for `basemark check`
 - `--format-override PATH:FMT` — force one file to a format (repeatable).
 - `--strip-field DOTTED` — remove a dotted field before hashing (JSON-object formats; repeatable).
 - `--include GLOB` / `--exclude GLOB` — filter scanned paths (repeatable).
-- `--require-signature` (check) — fail if the baseline has no signature. Implied when an allowed_signers file is configured.
-
-`baseline` records `--format`, `--strip-field` and `--format-override` in the
-baseline document; `check` reuses those recorded options unless the same flag
-is passed explicitly.
+- `--require-signature` (check) — fail if the baseline has no signature.
 
 ### Discovery is content-aware
 
